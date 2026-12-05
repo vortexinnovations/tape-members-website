@@ -66,7 +66,7 @@ export const metadata: Metadata = {
     type: "website",
     images: [
       {
-        url: "https://tapemembers.com/og/lagos.jpg",
+        url: "https://tapemembers.com/og/lagos-legacy.jpg",
         width: 1200,
         height: 630,
         alt: "Tape Lagos. First to know. First to book.",
@@ -78,7 +78,7 @@ export const metadata: Metadata = {
     title: "Tape Lagos. First to know. First to book.",
     description:
       "Reservations are opening soon on the Tape Members app. Members hear first.",
-    images: ["https://tapemembers.com/og/lagos.jpg"],
+    images: ["https://tapemembers.com/og/lagos-legacy.jpg"],
   },
   // The rest of the site asks iPhones to show Apple's own "open in the
   // app" banner (layout.tsx). Not here: a tap on that banner goes round
