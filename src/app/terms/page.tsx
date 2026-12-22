@@ -19,7 +19,7 @@ import Link from "next/link";
  * always available on the website", and this is what makes that true.
  *
  * If Firestore cannot be reached the page falls back to the copy
- * frozen in FALLBACK_TERMS below (taken Nov 5, 2026) rather than
+ * frozen in FALLBACK_TERMS below (taken Dec 22, 2026) rather than
  * rendering empty — a terms URL that sometimes 500s is worse than one
  * that is occasionally an hour stale.
  *
@@ -99,19 +99,25 @@ function parseTerms(text: string): Group[] {
   return groups;
 }
 
-/** **bold** inside a clause. */
+/** **bold** and *italic* inside a clause. */
 function inline(text: string) {
-  return text
-    .split(/(\*\*[^*]+\*\*)/)
-    .map((part, i) =>
-      part.startsWith("**") && part.endsWith("**") ? (
+  return text.split(/(\*\*[^*]+\*\*|\*[^*]+\*)/).map((part, i) => {
+    if (/^\*\*[^*]+\*\*$/.test(part)) {
+      return (
         <strong key={i} className="font-semibold text-white">
           {part.slice(2, -2)}
         </strong>
-      ) : (
-        part
-      ),
-    );
+      );
+    }
+    if (/^\*[^*]+\*$/.test(part)) {
+      return (
+        <em key={i} className="text-white/60">
+          {part.slice(1, -1)}
+        </em>
+      );
+    }
+    return part;
+  });
 }
 
 export default async function TermsPage() {
@@ -198,68 +204,61 @@ export default async function TermsPage() {
   );
 }
 
-// The app's terms as they stood on Nov 5, 2026 — used only when the
+// The app's terms as they stood on Dec 22, 2026 — used only when the
 // live read fails. Edit the live text on /policyContentAdmin, not here.
-const FALLBACK_TERMS = `1. All guests must be 18 years old or older to enter.
+const FALLBACK_TERMS = `*Last updated: 22 December 2026*
 
-2. There may be an entry fee. Please refer to the 'Entry Charge Policy' when making a booking for more information regarding specific nights and events.
+## Entry
 
-3. A secure database of guest information, including photo and bio-data, will be maintained with strict confidentiality.
+1. All guests must be 18 years old or older to enter.
+2. Children are strictly not allowed.
+3. There may be an entry fee. Please refer to the 'Entry Charge Policy' when making a booking for more information regarding specific nights and events.
+4. Due to capacity limits, Tape London may not be able to accommodate guests at certain times.
+5. The dress code is elegant and stylish. Sportswear, visible underwear, casual day wear, shorts, or flat open-toe shoes are not permitted. The door team reserves the right to refuse entry if these guidelines are not followed.
+6. Tape London's door team reserves the right to deny entry to guests who are deemed to be dressed inappropriately.
 
-4. A guest may choose to discontinue their involvement at any time, but all outstanding financial obligations must be settled prior to doing so.
-
-5. Tape London reserves the right to withhold communication regarding internal decisions or processes.
-
-6. Children are strictly not allowed.
+## In the venue
 
 7. Guests must not be solicited or harassed while at the venue.
-
 8. Mobile phones must be used respectfully within the venue.
-
 9. There is a strict no press policy. Guests are prohibited from disclosing the identity of others within the venue in public spaces.
+10. No illegal substances, dangerous objects, or weapons are permitted on the premises.
+11. Outside food is not allowed inside the venue.
+12. Animals are not permitted in the venue.
+13. Smoking is prohibited inside the venue.
+14. Any accidents or injuries must be reported immediately.
+15. Any personal items brought into the venue are at the guest's own risk.
 
-10. The dress code is elegant and stylish. Sportswear, visible underwear, casual day wear, shorts, or flat open-toe shoes are not permitted. The door team reserves the right to refuse entry if these guidelines are not followed.
+## Payments and refunds
 
-11. Tape London's door team reserves the right to deny entry to guests who are deemed to be dressed inappropriately.
+16. All bills must be fully settled before leaving the venue.
+17. **Refund & Sales Policy** — All entry fees, ticket purchases, table bookings, and related payments are final, non-refundable, and non-transferable, unless otherwise expressly stated in writing by Tape London. No refunds will be issued for denied entry due to dress code, capacity restrictions, late arrival, or failure to comply with venue policies.
+18. Payments are taken by Vortex Innovations Limited (company number 14435337) or Tape Machine Limited (company number 11868357). The company that takes your payment is named on your receipt.
+19. Any refund we agree to is made by the company that took the payment, back to the payment method you used.
 
-12. No illegal substances, dangerous objects, or weapons are permitted on the premises.
+## Your account
 
-13. All bills must be fully settled before leaving the venue.
+20. Each guest may hold one Tape London account only, registered in their own legal identity. Creating duplicate or additional accounts — including via different names, phone numbers, email addresses, or identification documents — is strictly prohibited, as is sharing account credentials or attempting to circumvent any restriction or suspension by registering a new account. Any account found to be in breach of this policy may be suspended or terminated, along with all other accounts associated with the same individual.
+21. A guest may choose to discontinue their involvement at any time, but all outstanding financial obligations must be settled prior to doing so.
+22. A disciplinary procedure is in place for any guest whose behavior is deemed damaging to Tape London's reputation, which could result in suspension or removal of access.
+23. Access may be revoked or suspended without prior notice if a guest violates venue rules or policies.
+24. Previous suspensions or bans remain valid even if an individual is granted access at a later time.
 
-14. Outside food is not allowed inside the venue.
+## Privacy, photographs and CCTV
 
-15. Tape London may close the venue for maintenance, redecoration, or private events from time to time.
+25. A secure database of guest information, including photo and bio-data, will be maintained with strict confidentiality.
+26. Guests may have their photographs taken during events or while on the premises, and these images may be used within our mobile application or on our social media channels.
+27. CCTV is in operation throughout the venue for safety reasons.
 
-16. Any accidents or injuries must be reported immediately.
+## About Tape London
 
-17. Animals are not permitted in the venue.
+28. Tape London operates as a non-political, social, and recreational venue.
+29. Guests have no ownership rights over Tape London's assets, trademarks, or promotional materials.
+30. Tape London may close the venue for maintenance, redecoration, or private events from time to time.
+31. Tape London reserves the right to withhold communication regarding internal decisions or processes.
 
-18. CCTV is in operation throughout the venue for safety reasons.
+## Changes, law and contact
 
-19. Smoking is prohibited inside the venue.
-
-20. A disciplinary procedure is in place for any guest whose behavior is deemed damaging to Tape London's reputation, which could result in suspension or removal of access.
-
-21. Access may be revoked or suspended without prior notice if a guest violates venue rules or policies.
-
-22. Previous suspensions or bans remain valid even if an individual is granted access at a later time.
-
-23. Each guest may hold one Tape London account only, registered in their own legal identity. Creating duplicate or additional accounts — including via different names, phone numbers, email addresses, or identification documents — is strictly prohibited, as is sharing account credentials or attempting to circumvent any restriction or suspension by registering a new account. Any account found to be in breach of this policy may be suspended or terminated, along with all other accounts associated with the same individual.
-
-24. Tape London operates as a non-political, social, and recreational venue.
-
-25. Guests have no ownership rights over Tape London's assets, trademarks, or promotional materials.
-
-26. Any personal items brought into the venue are at the guest's own risk.
-
-27. In the event of disputes or questions of interpretation regarding these guidelines, the matter will be resolved in accordance with English law.
-
-28. Due to capacity limits, Tape London may not be able to accommodate guests at certain times.
-
-29. Tape London reserves the right to amend these guidelines, with the most recent version always available on the website.
-
-30. Guests may have their photographs taken during events or while on the premises, and these images may be used within our mobile application or on our social media channels.
-
-31. For any questions regarding these guidelines or general inquiries, please contact us at tapelondon.com.
-
-32. Refund & Sales Policy — All entry fees, ticket purchases, table bookings, and related payments are final, non-refundable, and non-transferable, unless otherwise expressly stated in writing by Tape London. No refunds will be issued for denied entry due to dress code, capacity restrictions, late arrival, or failure to comply with venue policies.`;
+32. Tape London reserves the right to amend these guidelines, with the most recent version always available on the website.
+33. In the event of disputes or questions of interpretation regarding these guidelines, the matter will be resolved in accordance with English law.
+34. For any questions regarding these guidelines or general inquiries, please contact us at tapelondon.com.`;

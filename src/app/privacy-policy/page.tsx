@@ -43,7 +43,7 @@ export const metadata: Metadata = {
   },
 };
 
-const LAST_UPDATED = "13 November 2026";
+const LAST_UPDATED = "22 December 2026";
 
 export default function PrivacyPolicyPage() {
   return (
@@ -85,6 +85,14 @@ export default function PrivacyPolicyPage() {
               members@tapemembers.com
             </a>
             .
+          </p>
+          <p>
+            Some payments made through the App are taken by Tape Machine
+            Limited (company number 11868357, registered office Regina
+            House, 124 Finchley Road, London, England, NW3 5JS). For those
+            payments, Tape Machine Limited is also a data controller of the
+            payment and transaction information described in this Policy.
+            You can contact either company at members@tapemembers.com.
           </p>
         </Section>
 
@@ -380,7 +388,9 @@ export default function PrivacyPolicyPage() {
           <SubHeading>How payments are processed</SubHeading>
           <p>
             All in-app transactions are securely processed via Stripe
-            Payments UK Ltd. We collect and process:
+            Payments UK Ltd. Your payment is taken by either Vortex
+            Innovations Limited or Tape Machine Limited, and the company
+            that took it is named on your receipt. We collect and process:
           </p>
           <List>
             <li>Billing information (name, email, transaction details).</li>
@@ -555,6 +565,12 @@ export default function PrivacyPolicyPage() {
             <li>
               <strong>Payment Processor (Stripe):</strong> To securely
               process transactions and handle disputes.
+            </li>
+            <li>
+              <strong>Tape Machine Limited:</strong> When it takes your
+              payment, it receives the contact, booking and payment details
+              needed to take the payment, give you a receipt, make any refund
+              and keep tax records.
             </li>
             <li>
               <strong>Identity Verification (Sumsub):</strong> For
