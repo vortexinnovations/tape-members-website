@@ -67,21 +67,56 @@ async function loadTerms(): Promise<{ text: string; live: boolean }> {
   return { text: FALLBACK_TERMS, live: false };
 }
 
-/** "1. Text" paragraphs → numbered items; anything else → a paragraph. */
-function parseTerms(text: string): { n: string | null; body: string }[] {
+type Clause = { n: string | null; body: string };
+type Group = { title: string | null; items: Clause[] };
+
+/**
+ * The app's formatting, as far as the terms use it: "## Title" starts a
+ * group, "1. Text" (one per line, or one per paragraph as before Dec 22,
+ * 2026) is a numbered clause, anything else a paragraph.
+ */
+function parseTerms(text: string): Group[] {
+  const groups: Group[] = [];
+  const last = () => {
+    if (groups.length === 0) groups.push({ title: null, items: [] });
+    return groups[groups.length - 1];
+  };
+  for (const para of text.split(/\r?\n\s*\r?\n/)) {
+    for (const raw of para.split(/\r?\n/)) {
+      const line = raw.trim();
+      if (!line) continue;
+      const h = line.match(/^#{1,3}\s+(.+)$/);
+      if (h) {
+        groups.push({ title: h[1], items: [] });
+        continue;
+      }
+      const m = line.match(/^(?:(\d+)\.|[-*])\s+(.*)$/);
+      last().items.push(
+        m ? { n: m[1] ?? "•", body: m[2] } : { n: null, body: line },
+      );
+    }
+  }
+  return groups;
+}
+
+/** **bold** inside a clause. */
+function inline(text: string) {
   return text
-    .split(/\r?\n\s*\r?\n/)
-    .map((p) => p.trim())
-    .filter((p) => p.length > 0)
-    .map((p) => {
-      const m = p.match(/^(\d+)\.\s+([\s\S]*)$/);
-      return m ? { n: m[1], body: m[2] } : { n: null, body: p };
-    });
+    .split(/(\*\*[^*]+\*\*)/)
+    .map((part, i) =>
+      part.startsWith("**") && part.endsWith("**") ? (
+        <strong key={i} className="font-semibold text-white">
+          {part.slice(2, -2)}
+        </strong>
+      ) : (
+        part
+      ),
+    );
 }
 
 export default async function TermsPage() {
   const { text } = await loadTerms();
-  const items = parseTerms(text);
+  const groups = parseTerms(text);
 
   return (
     <main className="min-h-screen bg-black px-5 py-10 text-white sm:py-14">
@@ -120,18 +155,27 @@ export default async function TermsPage() {
           <h2 className="font-semibold text-white tracking-wide text-lg sm:text-xl">
             Membership terms and house rules
           </h2>
-          <ol className="flex flex-col gap-3">
-            {items.map((it, i) => (
-              <li key={i} className="flex gap-3">
-                {it.n !== null && (
-                  <span className="w-7 shrink-0 text-right tabular-nums text-white/50">
-                    {it.n}.
-                  </span>
-                )}
-                <span className="flex-1">{it.body}</span>
-              </li>
-            ))}
-          </ol>
+          {groups.map((g, gi) => (
+            <div key={gi} className="flex flex-col gap-3 pt-3">
+              {g.title !== null && (
+                <h3 className="font-semibold text-white text-base sm:text-lg">
+                  {g.title}
+                </h3>
+              )}
+              <ul className="flex flex-col gap-3">
+                {g.items.map((it, i) => (
+                  <li key={i} className="flex gap-3">
+                    {it.n !== null && (
+                      <span className="w-7 shrink-0 text-right tabular-nums text-white/50">
+                        {it.n === "•" ? it.n : `${it.n}.`}
+                      </span>
+                    )}
+                    <span className="flex-1">{inline(it.body)}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
         </section>
 
         <section className="flex flex-col gap-3 text-white/85 text-sm leading-relaxed sm:text-base">
