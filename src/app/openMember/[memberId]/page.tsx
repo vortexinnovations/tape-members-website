@@ -11,8 +11,8 @@ import { detectPlatform } from "../../lib/install";
  * On a phone with the app this page never renders (the link opens the
  * app). A computer is sent to the same address on the admin site, which
  * asks for a sign-in and decides who may see it. A phone without the
- * app, and anything we do not recognise (a chat app making a preview of
- * the link), gets this page with the admin address as a plain link.
+ * app, anything we do not recognise, and a chat app making a preview of
+ * the link get this page, with the admin address as a plain link.
  *
  * Nothing about the member is fetched or shown, not even whether there
  * is one: the address is public.
@@ -21,6 +21,9 @@ type Params = { memberId: string };
 
 /** The shape of a user id, as the app checks it. */
 const MEMBER_ID = /^[A-Za-z0-9_-]{1,128}$/;
+
+/** Some previews (iMessage, Teams) also say they are a computer. */
+const PREVIEW = /bot|facebookexternalhit|preview/i;
 
 export const metadata: Metadata = {
   title: "Open in the Tape Members app",
@@ -44,7 +47,9 @@ export default async function OpenMemberPage({
 
   const adminUrl = `https://admin.tapemembers.com/openMember/${memberId}`;
   const userAgent = (await headers()).get("user-agent") ?? "";
-  if (detectPlatform(userAgent) === "desktop") redirect(adminUrl);
+  if (!PREVIEW.test(userAgent) && detectPlatform(userAgent) === "desktop") {
+    redirect(adminUrl);
+  }
 
   return (
     <OpenAppFallback
