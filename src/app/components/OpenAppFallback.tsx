@@ -1,4 +1,5 @@
 import Image from "next/image";
+import type { ReactNode } from "react";
 import AppInstallButton from "./AppInstallButton";
 
 /**
@@ -22,12 +23,15 @@ import AppInstallButton from "./AppInstallButton";
 export default function OpenAppFallback({
   headline,
   subhead,
+  children,
 }: {
   /** Hero line, ~30 chars. Always capitalised — UPPERCASE styling
    *  is applied by the className. */
   headline: string;
   /** Secondary paragraph under the headline, plain sentence case. */
   subhead: string;
+  /** Optional line under the install button. */
+  children?: ReactNode;
 }) {
   return (
     <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-black text-white">
@@ -49,6 +53,7 @@ export default function OpenAppFallback({
           {subhead}
         </p>
         <AppInstallButton />
+        {children}
       </div>
     </main>
   );
